@@ -34,16 +34,20 @@ Merge Sort accepts applicants in any initial order. The app will check for at le
 
 ```mermaid
 flowchart TD
-    A["Enter applicants and Top N in Gradio"] --> B{"Inputs valid?"}
-    B -->|No| C["Show field-specific error"]
+    S(["Start"]) --> A[/"Enter applicant rows and Top N"/]
+    A --> B{"Inputs valid?"}
+    B -->|No| C[/"Show field-specific error"/]
     C --> A
     B -->|Yes| D["Calculate rounded final scores"]
     D --> E["Split into single-applicant groups"]
-    E --> F["Compare and place rows during each merge"]
-    F --> G{"One ranked group?"}
-    G -->|No| F
-    G -->|Yes| H["Show full ranking and top N"]
+    E --> G{"One ranked group?"}
+    G -->|No| F["Merge two groups in descending score order"]
+    F --> G
+    G -->|Yes| H[/"Show full ranking and Top N shortlist"/]
+    H --> T(["End"])
 ```
+
+Rounded terminators mark the start and end. Parallelograms show input and output, rectangles show processing steps, and diamonds show decisions. During each merge, the app highlights comparisons and placements and takes the left applicant first on ties.
 
 ## AI Acknowledgment
 
