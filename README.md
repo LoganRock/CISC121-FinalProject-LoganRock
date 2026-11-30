@@ -46,15 +46,26 @@ flowchart TD
     B -->|No| C[/"Show field-specific error"/]
     C --> A
     B -->|Yes| D["Calculate rounded final scores"]
-    D --> E["Split into single-applicant groups"]
-    E --> G{"One ranked group?"}
-    G -->|No| F["Merge two groups in descending score order"]
-    F --> G
-    G -->|Yes| H[/"Show full ranking and Top N shortlist"/]
+
+    subgraph MS["Merge Sort"]
+        Q{"One applicant?"}
+        Q -->|No| E["Split into left and right halves"]
+        E --> L[["Sort left half recursively"]]
+        E --> R[["Sort right half recursively"]]
+        J@{ shape: flip-tri, label: "Merge" }
+        L --> J
+        R --> J
+        J --> F["Compare and place applicants in descending score order"]
+        Q -->|Yes| P["Return ranked group"]
+        F --> P
+    end
+
+    D --> Q
+    P --> H[/"Show full ranking and Top N shortlist"/]
     H --> T(["End"])
 ```
 
-Rounded terminators mark the start and end. Parallelograms show input and output, rectangles show processing steps, and diamonds show decisions. During each merge, the app highlights comparisons and placements and takes the left applicant first on ties.
+Rounded terminators mark Start and End. Parallelograms show input and output, rectangles show processing steps, and diamonds show decisions. Double-sided rectangles call Merge Sort again on each half. The inverted merge triangle marks where the two sorted halves meet. The next rectangle shows the comparison and placement operation, which takes the left applicant first on ties.
 
 ### Python implementation
 
