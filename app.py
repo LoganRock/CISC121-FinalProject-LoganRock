@@ -14,6 +14,7 @@ def _read_number(value, field, minimum, maximum=None, *, whole=False):
     else:
         message += f" from {minimum} to {maximum}."
 
+    # Parse table strings and numeric inputs before checking ranges and integrality.
     try:
         number = Decimal(str(value).strip())
     except InvalidOperation:
@@ -45,6 +46,7 @@ def merge_sort(applicants, on_step=None, *, start=0):
     The optional on_step callback receives split, compare, and place events.
     Events share merge lists and record the visible prefix length at each step.
     """
+    # An empty group or a single applicant is already sorted.
     if len(applicants) <= 1:
         return applicants[:]
 
@@ -54,6 +56,7 @@ def merge_sort(applicants, on_step=None, *, start=0):
     end = start + len(applicants)
     if on_step is not None:
         on_step({"kind": "split", "left": left, "right": right, "start": start, "end": end})
+    # The offsets identify the original rows even after each half is sorted.
     left = merge_sort(left, on_step, start=start)
     right = merge_sort(right, on_step, start=start + midpoint)
 
@@ -80,6 +83,7 @@ def merge_sort(applicants, on_step=None, *, start=0):
                     "start": start, "end": end,
                 })
         else:
+            # Once one half is exhausted, take the next row from the other half.
             take_left = left_applicant is not None
 
         # On a tie, taking the left applicant first preserves input order.
@@ -145,6 +149,7 @@ def rank_applicants(rows, top_n, on_step=None):
     return ranking, ranking[:top_n]
 
 
+# The two equal-scoring sample rows illustrate how stable sorting handles ties.
 SAMPLE_APPLICANTS = [
     ["Alex Kim", "3.70", "65", "85"],
     ["Sam Rivera", "4.10", "130", "92"],
@@ -165,12 +170,14 @@ APP_CSS = """
 
 
 def add_applicants(rows, count):
+    """Append blank rows so the user can add applicants in batches."""
     count = _read_number(count, "Rows to add", 1, whole=True)
     return (rows or []) + [["", "", "", ""] for _ in range(count)]
 
 
 def randomize_values(rows, top_n, randomize_top_n):
     """Replace only non-name fields and optionally pick a valid shortlist size."""
+    # Generate values above and below 100 hours to exercise both scoring rules.
     randomized = [
         [row[0], f"{randint(0, 430) / 100:.2f}", str(randint(0, 200)), str(randint(0, 100))]
         for row in (rows or [])
@@ -181,11 +188,13 @@ def randomize_values(rows, top_n, randomize_top_n):
 
 
 def _score_list(title, applicants, *, highlight_from=0, highlight_to=0, marker=""):
+    """Render a group card with a labeled highlight on the selected rows."""
     items = []
     for index, applicant in enumerate(applicants):
         highlighted = highlight_from <= index < highlight_to
         css_class = ' class="sort-active"' if highlighted else ""
         badge = f" <strong>({marker})</strong>" if highlighted else ""
+        # Applicant names are user input and must be displayed as plain text.
         name = escape(applicant["name"])
         items.append(f'<li{css_class}>{name} · {applicant["final_score"]:.2f}{badge}</li>')
     body = f'<ol>{"".join(items)}</ol>' if items else "<p>None</p>"
@@ -193,6 +202,7 @@ def _score_list(title, applicants, *, highlight_from=0, highlight_to=0, marker="
 
 
 def _step_view(event, step_number, total_steps):
+    """Explain a split, comparison, or placement using the recorded event."""
     kind = event["kind"]
     first, last = event["start"] + 1, event["end"]
     left, right = event["left"], event["right"]
@@ -202,6 +212,7 @@ def _step_view(event, step_number, total_steps):
     else:
         left = left[event["left_index"]:]
         right = right[event["right_index"]:]
+        # The shared list is complete by playback time. Show only this step’s prefix.
         placed = event["placed"]
         merged = event["merged"][:placed]
         if kind == "compare":
@@ -232,8 +243,10 @@ def _group_overview(steps, position, ranked):
     if not steps:
         groups = {0: ranked}
     else:
+        # Join the first split’s halves to recover the original input order.
         first = steps[0]
         groups = {0: first["left"] + first["right"]}
+        # Position zero precedes the first split, so replay zero events there.
         for index in range(min(position, len(steps))):
             event = steps[index]
             start = event["start"]
@@ -268,7 +281,9 @@ def build_app():
     import gradio as gr
 
     def render(trace, position, playing=False):
+        """Render the chosen step and update which playback controls are available."""
         steps, ranked, top = trace
+        # The starting list occupies position zero. The completion screen follows all events.
         last = len(steps) + 1
         complete = position == last
         placed = 0
@@ -297,6 +312,7 @@ def build_app():
         )
 
     def start(rows, top_n):
+        """Rank once, record the trace, and open the starting frame."""
         steps = []
         try:
             ranked, top = rank_applicants(rows, top_n, steps.append)
@@ -310,6 +326,7 @@ def build_app():
         trace = steps, ranked, top
         return trace, *render(trace, 0)
 
+    # Manual navigation pauses playback. Timer ticks continue it while active.
     def previous(trace, position):
         return render(trace, max(0, position - 1)) if trace else (gr.skip(),) * 10
 
@@ -320,12 +337,14 @@ def build_app():
         return advance(trace, position, True) if playing else (gr.skip(),) * 10
 
     def finish(trace):
+        """Jump directly to the completed ranking and shortlist."""
         return render(trace, len(trace[0]) + 1) if trace else (gr.skip(),) * 10
 
     def toggle_play(trace, position, active):
         return render(trace, position, not active) if trace else (gr.skip(),) * 10
 
     def add_rows(rows, count):
+        """Show invalid batch sizes as a Gradio error."""
         try:
             return add_applicants(rows, count)
         except ValueError as error:
@@ -368,6 +387,7 @@ def build_app():
                 ranking = gr.HTML()
                 shortlist = gr.HTML()
 
+        # Keep each browser session’s trace, position, and playback state separate.
         trace = gr.State()
         position = gr.State(0)
         playing = gr.State(False)
