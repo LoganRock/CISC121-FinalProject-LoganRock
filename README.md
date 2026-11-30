@@ -73,11 +73,12 @@ Rounded terminators mark Start and End. Parallelograms show input and output, re
 
 ### Run locally
 
-On macOS, open Terminal and clone the repository. If you already have a local copy, skip the clone and open that folder in Terminal. Verify that `app.py` and `requirements.txt` are both present before installing.
+On macOS, open this repository in GitHub while signed in, select **Code → Download ZIP**, and unzip it. This setup uses Terminal only to install dependencies and run the app.
+
+If you extracted the ZIP to Downloads, run the commands below. If you extracted it elsewhere, type `cd ` in Terminal, drag the extracted folder into the window, and press Return.
 
 ```sh
-git clone https://github.com/LoganRock/CISC121-FinalProject-LoganRock.git
-cd CISC121-FinalProject-LoganRock
+cd ~/Downloads/CISC121-FinalProject-LoganRock-main
 ls app.py requirements.txt
 python3 --version
 python3 -m venv .venv
