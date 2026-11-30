@@ -37,7 +37,7 @@ Merge Sort accepts applicants in any initial order. The app will check for at le
 - **Decomposition.** Validate the applicant rows and shortlist size, then calculate each rounded final score once. Split the list into left and right halves until each group has one applicant. Merge the groups in descending score order, append the remaining rows when one group runs out, and take the first N rows from the finished ranking.
 - **Pattern recognition.** Every merge repeats the same comparison. Look at the first remaining applicant in each group, place the one with the higher score in the merged group, and advance in that applicant's group. On a tie, take the left applicant first. Each merged group is ready to serve as one half of the next merge.
 - **Abstraction.** Show applicant names, final scores, group boundaries, the two rows being compared, and the row being placed. Brief captions explain each action, including ties. Keep recursion depth and internal list indices out of the animation. The original applicant fields stay available in the input table.
-- **Algorithm design.** The Gradio interface will provide an editable applicant table, a numeric Top N field, and a **Rank applicants** button. Python will store rows as a list of dictionaries with a string name, numeric GPA and essay score, integer volunteer hours, and a numeric final score added after validation. N will be an integer. If validation fails, Gradio will identify the field to correct. With valid inputs, it will play the split, compare, and place steps, then show the full ranking and a separate shortlist.
+- **Algorithm design.** The Gradio interface will provide an editable applicant table, a numeric Top N field, and a **Rank applicants** button. Python will store rows as a list of dictionaries with a string name, numeric GPA and essay score, integer volunteer hours, and a numeric final score added after validation. N will be an integer. If validation fails, Gradio will identify the field to correct. With valid inputs, Gradio opens the first numbered step. The user can move backward or forward, play the steps automatically, or jump to the full ranking and separate shortlist.
 
 ```mermaid
 flowchart TD
@@ -87,8 +87,13 @@ python3 -m venv .venv &&
 
 If you already have a `.venv` created with another Python version, use a fresh extracted folder so the app uses your current interpreter.
 
-Open the local URL shown in the terminal. Edit the fictional sample applicants or add your own rows, choose a whole-number Top N, and click **Rank applicants**. Leave **Animate Merge Sort** checked to watch the split, compare, and place steps. Clear it to go straight to the full ranking and shortlist.
+Open the local URL shown in the terminal.
+
+1. Edit the sample applicants, or enter **Rows to add** and click **Add applicants**. You can add rows in batches or repeat the action. Fill in a name for each new row.
+2. To generate sample data, click **Randomize GPA, hours and essay**. It preserves names, row order, and row count. Select **Also randomize Top N** to include the shortlist size.
+3. Choose a whole-number **Top N** and click **Rank applicants**. Use **Previous** and **Next** to review each numbered split, comparison, and placement. Each frame identifies the original rows involved. Merge frames show both remaining groups and the group built so far.
+4. Use **Play** and **Pause** for automatic playback, or **Show results** to jump directly to the full ranking and shortlist.
 
 ## AI Acknowledgment
 
-ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan. ChatGPT also assisted with the Step 2 computational thinking plan, flowchart, and revised volunteer scoring formula. ChatGPT assisted with the Step 3 Python implementation and its initial verification. ChatGPT also assisted with the Step 4 Gradio interface and its verification, and with updating and testing Python compatibility.
+ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan. ChatGPT also assisted with the Step 2 computational thinking plan, flowchart, and revised volunteer scoring formula. ChatGPT assisted with the Step 3 Python implementation and its initial verification. ChatGPT also assisted with the Step 4 Gradio interface and its verification, and with updating and testing Python compatibility. ChatGPT also assisted with bulk row entry, randomization, and step-by-step playback.
