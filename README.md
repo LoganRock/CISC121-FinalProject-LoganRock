@@ -27,11 +27,12 @@ Merge Sort accepts applicants in any initial order. The app will check for at le
 
 ### What users will see
 
+- **Starting list** — Step 1 shows all applicants in their original input order.
 - **Split** — Outlines show the two groups being separated.
 - **Compare** — Two applicant rows are highlighted, one from each group. Their final scores stay visible.
 - **Place** — The selected applicant is highlighted as the row moves into the next position in the merged group. When scores tie, a caption explains why the left row moves first.
 - **Current groups** — Each step shows every group that exists at that point, including groups outside the active merge. A split creates two cards. A completed merge combines those cards into one.
-- **Final ranking** — The completed ranking and Top N shortlist stay visible beside the animation from the first step onward.
+- **Final ranking** — The ranking and shortlist start empty. Each placement in the full-list merge reveals one final rank and adds the applicant to the shortlist if that rank falls within Top N.
 
 ## Problem Breakdown & Computational Thinking
 
@@ -92,7 +93,7 @@ Open the local URL shown in the terminal.
 
 1. Edit the sample applicants, or enter **Rows to add** and click **Add applicants**. You can add rows in batches or repeat the action. Fill in a name for each new row.
 2. To generate sample data, click **Randomize GPA, hours and essay**. It preserves names, row order, and row count. Select **Also randomize Top N** to include the shortlist size.
-3. Choose a whole-number **Top N** and click **Rank applicants**. Use **Previous** and **Next** to review each numbered split, comparison, and placement. Each frame identifies the original rows involved. Merge frames show both remaining groups and the group built so far. **Current groups** tracks all divisions as you move forward or backward. **Final ranking** and the shortlist stay visible throughout.
+3. Choose a whole-number **Top N** and click **Rank applicants**. Use **Previous** and **Next** to review each numbered split, comparison, and placement. Each frame identifies the original rows involved. Merge frames show both remaining groups and the group built so far. **Current groups** tracks all divisions as you move forward or backward. **Final ranking** and the shortlist reveal only the entries placed so far in the final merge. A group with one applicant shows a single original row number.
 4. Use **Play** and **Pause** for automatic playback, or **Show results** to jump directly to the full ranking and shortlist.
 
 ## AI Acknowledgment
