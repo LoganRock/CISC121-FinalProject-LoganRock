@@ -135,3 +135,127 @@ def rank_applicants(rows, top_n, on_step=None):
 
     ranking = merge_sort(applicants, on_step)
     return ranking, ranking[:top_n]
+
+
+SAMPLE_APPLICANTS = [
+    ["Alex Kim", "3.70", "65", "85"],
+    ["Sam Rivera", "4.10", "130", "92"],
+    ["Jordan Chen", "3.95", "100", "88"],
+    ["Morgan Patel", "4.10", "130", "92"],
+    ["Taylor Brooks", "4.20", "42", "82"],
+]
+APPLICANT_HEADERS = ["Name", "GPA (out of 4.3)", "Volunteer hours", "Essay (out of 100)"]
+
+APP_CSS = """
+.sort-groups { display: flex; flex-wrap: wrap; gap: 1rem; }
+.sort-group { flex: 1 1 12rem; min-width: 0; padding: .75rem 1rem;
+              border: 1px solid var(--border-color-primary); border-radius: .5rem; }
+.sort-active { border-inline-start: .25rem solid #3b82f6; padding-inline-start: .5rem; }
+.sort-group li { margin-block: .35rem; overflow-wrap: anywhere; }
+"""
+
+
+def _score_list(title, applicants, *, highlight_from=0, highlight_to=0, marker=""):
+    """Show scored applicants without interpreting names as HTML."""
+    from html import escape
+
+    items = []
+    for index, applicant in enumerate(applicants):
+        highlighted = highlight_from <= index < highlight_to
+        css_class = ' class="sort-active"' if highlighted else ""
+        badge = f" <strong>({marker})</strong>" if highlighted else ""
+        name = escape(applicant["name"])
+        score = applicant["final_score"]
+        items.append(f"<li{css_class}>{name} · {score:.2f}{badge}</li>")
+    return f'<section class="sort-group"><h3>{title}</h3><ol>{"".join(items)}</ol></section>'
+
+
+def _step_view(event):
+    kind = event["kind"]
+    if kind == "split":
+        caption = "Split the group into two halves."
+        groups = _score_list("Left half", event["left"]) + _score_list(
+            "Right half", event["right"]
+        )
+    elif kind == "compare":
+        caption = "Compare the next applicant from each half."
+        if event["tied"]:
+            caption += " The scores tie, so the left applicant goes first."
+        groups = _score_list(
+            "Left candidate", [event["left"]], highlight_to=1, marker="Comparing"
+        ) + _score_list(
+            "Right candidate", [event["right"]], highlight_to=1, marker="Comparing"
+        )
+    else:
+        merged = event["merged"]
+        caption = "Place the selected applicant at the end of this merged group."
+        groups = _score_list(
+            "Merged group", merged, highlight_from=len(merged) - 1,
+            highlight_to=len(merged), marker="Just placed"
+        )
+    return f'<p>{caption}</p><div class="sort-groups">{groups}</div>'
+
+
+async def run_ranking(rows, top_n, animate):
+    """Send each animation frame to Gradio, followed by both results."""
+    import asyncio
+    from html import escape
+
+    steps = []
+    try:
+        ranking, shortlist = rank_applicants(rows, top_n, steps.append if animate else None)
+    except ValueError as error:
+        yield f'<p role="alert">{escape(str(error))}</p>', "", ""
+        return
+
+    for step in steps:
+        yield _step_view(step), "", ""
+        await asyncio.sleep(0.32)
+
+    yield (
+        "<p>Ranking complete. Equal scores keep their original input order.</p>",
+        _score_list("Full ranking", ranking, highlight_to=len(shortlist), marker="Shortlisted"),
+        _score_list(f"Top {len(shortlist)} shortlist", shortlist),
+    )
+
+
+def build_app():
+    """Build the editable applicant table and connect it to Merge Sort."""
+    import gradio as gr
+
+    with gr.Blocks(title="Scholarship Shortlist", css=APP_CSS) as demo:
+        gr.Markdown(
+            "# Scholarship Shortlist\n"
+            "Edit the fictional applicants below, choose a shortlist size, and run Merge Sort. "
+            "Scores combine GPA (50 points), volunteering (up to 20), and the essay (30). "
+            "Hours above 100 earn progressively smaller gains."
+        )
+        applicants = gr.Dataframe(
+            value=SAMPLE_APPLICANTS,
+            headers=APPLICANT_HEADERS,
+            datatype="str",
+            type="array",
+            row_count=(len(SAMPLE_APPLICANTS), "dynamic"),
+            col_count=(len(APPLICANT_HEADERS), "fixed"),
+            interactive=True,
+            label="Applicants",
+        )
+        with gr.Row():
+            top_n = gr.Number(value=2, label="Top N", info="Enter a whole number from 1 to the number of applicants.")
+            animate = gr.Checkbox(value=True, label="Animate Merge Sort")
+        rank_button = gr.Button("Rank applicants", variant="primary")
+        simulation = gr.HTML()
+        with gr.Row():
+            ranking = gr.HTML()
+            shortlist = gr.HTML()
+        rank_button.click(
+            run_ranking,
+            inputs=[applicants, top_n, animate],
+            outputs=[simulation, ranking, shortlist],
+            trigger_mode="once",
+        )
+    return demo.queue()
+
+
+if __name__ == "__main__":
+    build_app().launch()
