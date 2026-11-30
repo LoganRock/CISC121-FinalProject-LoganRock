@@ -234,7 +234,7 @@ def _group_overview(steps, position, ranked):
     else:
         first = steps[0]
         groups = {0: first["left"] + first["right"]}
-        for index in range(min(position + 1, len(steps))):
+        for index in range(min(position, len(steps))):
             event = steps[index]
             start = event["start"]
             midpoint = start + len(event["left"])
@@ -252,7 +252,8 @@ def _group_overview(steps, position, ranked):
     while start < len(ranked):
         applicants = groups[start]
         end = start + len(applicants)
-        cards.append(_score_list(f"Original rows {start + 1}–{end}", applicants))
+        label = f"Original row {end}" if len(applicants) == 1 else f"Original rows {start + 1}–{end}"
+        cards.append(_score_list(label, applicants))
         start = end
     return (
         "<h3>Current groups</h3>"
@@ -268,15 +269,23 @@ def build_app():
 
     def render(trace, position, playing=False):
         steps, ranked, top = trace
-        last = len(steps)
+        last = len(steps) + 1
         complete = position == last
+        placed = 0
         if complete:
             frame = "<h3>Ranking complete</h3><p>Equal scores keep their original input order.</p>"
+            placed = len(ranked)
+        elif position == 0:
+            frame = f"<h3>Step 1 of {last} · Starting list</h3><p>Applicants are in their original input order.</p>"
         else:
-            frame = _step_view(steps[position], position + 1, last)
+            event = steps[position - 1]
+            frame = _step_view(event, position + 1, last)
+            # Only the full-list merge can establish final positions.
+            if event["start"] == 0 and event["end"] == len(ranked):
+                placed = event.get("placed", 0)
         frame += _group_overview(steps, position, ranked)
-        full = _score_list("Final ranking", ranked, highlight_to=len(top), marker="Shortlisted")
-        shortlist = _score_list(f"Top {len(top)} shortlist", top)
+        full = _score_list("Final ranking", ranked[:placed], highlight_to=len(top), marker="Shortlisted")
+        shortlist = _score_list(f"Top {len(top)} shortlist", top[:placed])
         playing = playing and not complete
         return (
             position, playing, frame, full, shortlist,
@@ -305,13 +314,13 @@ def build_app():
         return render(trace, max(0, position - 1)) if trace else (gr.skip(),) * 10
 
     def advance(trace, position, playing=False):
-        return render(trace, min(position + 1, len(trace[0])), playing) if trace else (gr.skip(),) * 10
+        return render(trace, min(position + 1, len(trace[0]) + 1), playing) if trace else (gr.skip(),) * 10
 
     def tick(trace, position, playing):
         return advance(trace, position, True) if playing else (gr.skip(),) * 10
 
     def finish(trace):
-        return render(trace, len(trace[0])) if trace else (gr.skip(),) * 10
+        return render(trace, len(trace[0]) + 1) if trace else (gr.skip(),) * 10
 
     def toggle_play(trace, position, active):
         return render(trace, position, not active) if trace else (gr.skip(),) * 10
