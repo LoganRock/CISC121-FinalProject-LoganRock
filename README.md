@@ -110,7 +110,7 @@ The package dependency is listed in [requirements.txt](requirements.txt). Open t
 
 ## Hugging Face Link
 
-Deployment pending. The [local setup](#steps-to-run-locally) runs the same Gradio app.
+A public [Hugging Face Static Space](https://huggingface.co/spaces/LoganRock2/scholarship-shortlist) has been created. The Gradio Lite build is pending because browser testing failed during dependency installation. The [local setup](#steps-to-run-locally) runs the tested Python Gradio app.
 
 ## Testing and Verification
 
