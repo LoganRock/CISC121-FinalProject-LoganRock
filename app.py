@@ -223,7 +223,7 @@ def build_app():
     """Build the editable applicant table and connect it to Merge Sort."""
     import gradio as gr
 
-    with gr.Blocks(title="Scholarship Shortlist", css=APP_CSS) as demo:
+    with gr.Blocks(title="Scholarship Shortlist") as demo:
         gr.Markdown(
             "# Scholarship Shortlist\n"
             "Edit the fictional applicants below, choose a shortlist size, and run Merge Sort. "
@@ -235,8 +235,8 @@ def build_app():
             headers=APPLICANT_HEADERS,
             datatype="str",
             type="array",
-            row_count=(len(SAMPLE_APPLICANTS), "dynamic"),
-            col_count=(len(APPLICANT_HEADERS), "fixed"),
+            row_count=len(SAMPLE_APPLICANTS),
+            column_count=len(APPLICANT_HEADERS),
             interactive=True,
             label="Applicants",
         )
@@ -258,4 +258,4 @@ def build_app():
 
 
 if __name__ == "__main__":
-    build_app().launch()
+    build_app().launch(css=APP_CSS)
