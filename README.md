@@ -73,10 +73,20 @@ Rounded terminators mark Start and End. Parallelograms show input and output, re
 
 ### Run locally
 
+On macOS, open Terminal and clone the repository. If you already have a local copy, skip the clone and open that folder in Terminal. Verify that `app.py` and `requirements.txt` are both present before installing.
+
 ```sh
-python -m pip install -r requirements.txt
-python app.py
+git clone https://github.com/LoganRock/CISC121-FinalProject-LoganRock.git
+cd CISC121-FinalProject-LoganRock
+ls app.py requirements.txt
+python3 --version
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 app.py
 ```
+
+If `python3 --version` reports that the command is missing, install Python 3 before creating the virtual environment. The app was verified with Python 3.12.14.
 
 Open the local URL shown in the terminal. Edit the fictional sample applicants or add your own rows, choose a whole-number Top N, and click **Rank applicants**. Leave **Animate Merge Sort** checked to watch the split, compare, and place steps. Clear it to go straight to the full ranking and shortlist.
 
