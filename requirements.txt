@@ -1,2 +1,5 @@
 # Python 3.12 or newer
+# Gradio is the only third-party package imported by app.py.
+# pip installs its dependencies automatically.
+# decimal, math, html, and random are included with Python.
 gradio>=6.32,<7
