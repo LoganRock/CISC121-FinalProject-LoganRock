@@ -1,2 +1,2 @@
-# Recommended Python runtime: 3.12 (tested with 3.12.14)
-gradio==5.49.1
+# Python 3.12 or newer
+gradio>=6.32,<7
