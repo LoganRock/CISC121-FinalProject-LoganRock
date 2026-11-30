@@ -25,6 +25,26 @@ Merge Sort accepts applicants in any initial order. The app will check for at le
 - **Place** — The selected applicant is highlighted as the row moves into the next position in the merged group. When scores tie, a caption explains why the left row moves first.
 - **Complete** — The app shows the full ranking and highlights the top N rows, which also appear in a separate shortlist.
 
+## Problem Breakdown & Computational Thinking
+
+- **Decomposition.** Validate the applicant rows and shortlist size, then calculate each rounded final score once. Split the list into left and right halves until each group has one applicant. Merge the groups in descending score order, append the remaining rows when one group runs out, and take the first N rows from the finished ranking.
+- **Pattern recognition.** Every merge repeats the same comparison. Look at the first remaining applicant in each group, place the one with the higher score in the merged group, and advance in that applicant's group. On a tie, take the left applicant first. Each merged group is ready to serve as one half of the next merge.
+- **Abstraction.** Show applicant names, final scores, group boundaries, the two rows being compared, and the row being placed. Brief captions explain each action, including ties. Keep recursion depth and internal list indices out of the animation. The original applicant fields stay available in the input table.
+- **Algorithm design.** The Gradio interface will provide an editable applicant table, a numeric Top N field, and a **Rank applicants** button. Python will store rows as a list of dictionaries with a string name, numeric GPA and essay score, integer volunteer hours, and a numeric final score added after validation. N will be an integer. If validation fails, Gradio will identify the field to correct. With valid inputs, it will play the split, compare, and place steps, then show the full ranking and a separate shortlist.
+
+```mermaid
+flowchart TD
+    A["Enter applicants and Top N in Gradio"] --> B{"Inputs valid?"}
+    B -->|No| C["Show field-specific error"]
+    C --> A
+    B -->|Yes| D["Calculate rounded final scores"]
+    D --> E["Split into single-applicant groups"]
+    E --> F["Compare and place rows during each merge"]
+    F --> G{"One ranked group?"}
+    G -->|No| F
+    G -->|Yes| H["Show full ranking and top N"]
+```
+
 ## AI Acknowledgment
 
-ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan.
+ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan. ChatGPT also assisted with the Step 2 computational thinking plan and flowchart.
