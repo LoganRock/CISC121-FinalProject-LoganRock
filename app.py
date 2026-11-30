@@ -227,6 +227,41 @@ def _step_view(event, step_number, total_steps):
     )
 
 
+def _group_overview(steps, position, ranked):
+    """Rebuild the visible groups through the selected step, including when rewinding."""
+    if not steps:
+        groups = {0: ranked}
+    else:
+        first = steps[0]
+        groups = {0: first["left"] + first["right"]}
+        for index in range(min(position + 1, len(steps))):
+            event = steps[index]
+            start = event["start"]
+            midpoint = start + len(event["left"])
+            if event["kind"] == "split":
+                groups[start] = event["left"]
+                groups[midpoint] = event["right"]
+            # The two groups become one only after the last applicant is placed.
+            elif event["kind"] == "place" and event["placed"] == event["end"] - start:
+                groups[start] = event["merged"]
+                del groups[midpoint]
+
+    # Walk by group length to keep original left-to-right order.
+    cards = []
+    start = 0
+    while start < len(ranked):
+        applicants = groups[start]
+        end = start + len(applicants)
+        cards.append(_score_list(f"Original rows {start + 1}–{end}", applicants))
+        start = end
+    return (
+        "<h3>Current groups</h3>"
+        "<p>Groups stay separate until their merge is complete. "
+        "The step above shows any merge in progress.</p>"
+        f'<div class="sort-groups">{"".join(cards)}</div>'
+    )
+
+
 def build_app():
     """Connect editable data and per-session trace controls to Merge Sort."""
     import gradio as gr
@@ -237,11 +272,11 @@ def build_app():
         complete = position == last
         if complete:
             frame = "<h3>Ranking complete</h3><p>Equal scores keep their original input order.</p>"
-            full = _score_list("Full ranking", ranked, highlight_to=len(top), marker="Shortlisted")
-            shortlist = _score_list(f"Top {len(top)} shortlist", top)
         else:
             frame = _step_view(steps[position], position + 1, last)
-            full = shortlist = ""
+        frame += _group_overview(steps, position, ranked)
+        full = _score_list("Final ranking", ranked, highlight_to=len(top), marker="Shortlisted")
+        shortlist = _score_list(f"Top {len(top)} shortlist", top)
         playing = playing and not complete
         return (
             position, playing, frame, full, shortlist,
@@ -317,10 +352,12 @@ def build_app():
             next_step = gr.Button("Next", interactive=False)
             play = gr.Button("Play", interactive=False)
             results = gr.Button("Show results", interactive=False)
-        simulation = gr.HTML()
         with gr.Row():
-            ranking = gr.HTML()
-            shortlist = gr.HTML()
+            with gr.Column(scale=3):
+                simulation = gr.HTML()
+            with gr.Column(scale=2):
+                ranking = gr.HTML()
+                shortlist = gr.HTML()
 
         trace = gr.State()
         position = gr.State(0)
