@@ -69,8 +69,17 @@ Rounded terminators mark Start and End. Parallelograms show input and output, re
 
 ### Python implementation
 
-`rank_applicants(rows, top_n)` in `app.py` validates applicant table values and returns the full ranking and shortlist. Its optional `on_step` callback receives split, compare, and place events for the planned Gradio animation. Invalid input raises a `ValueError` with a field-specific message.
+`rank_applicants(rows, top_n)` in `app.py` validates applicant table values and returns the full ranking and shortlist. Its optional `on_step` callback receives split, compare, and place events for the Gradio animation. Invalid input raises a `ValueError` with a field-specific message.
+
+### Run locally
+
+```sh
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Open the local URL shown in the terminal. Edit the fictional sample applicants or add your own rows, choose a whole-number Top N, and click **Rank applicants**. Leave **Animate Merge Sort** checked to watch the split, compare, and place steps. Clear it to go straight to the full ranking and shortlist.
 
 ## AI Acknowledgment
 
-ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan. ChatGPT also assisted with the Step 2 computational thinking plan, flowchart, and revised volunteer scoring formula. ChatGPT assisted with the Step 3 Python implementation and its initial verification.
+ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan. ChatGPT also assisted with the Step 2 computational thinking plan, flowchart, and revised volunteer scoring formula. ChatGPT assisted with the Step 3 Python implementation and its initial verification. ChatGPT also assisted with the Step 4 Gradio interface and its verification.
