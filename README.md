@@ -96,6 +96,29 @@ Open the local URL shown in the terminal.
 3. Choose a whole-number **Top N** and click **Rank applicants**. Use **Previous** and **Next** to review each numbered split, comparison, and placement. Each frame identifies the original rows involved. Merge frames show both remaining groups and the group built so far. **Current groups** tracks all divisions as you move forward or backward. **Final ranking** and the shortlist reveal only the entries placed so far in the final merge. A group with one applicant shows a single original row number.
 4. Use **Play** and **Pause** for automatic playback, or **Show results** to jump directly to the full ranking and shortlist.
 
+## Testing and Verification
+
+Tests ran on Python 3.12.14 using the application logic, the local Gradio API, and a headless Chromium browser.
+
+| Case | Expected | Actual |
+| --- | --- | --- |
+| Five sample applicants, Top N = 2 | Descending scores. Sam stays ahead of Morgan on their tie. Both are shortlisted. | Sam 93.04, Morgan 93.04, Jordan 88.33, Taylor 80.16, Alex 78.92. Shortlist was Sam and Morgan. |
+| Same applicants, Top N = 5 | Shortlist contains the entire ranking. | All five applicants were shortlisted. |
+| One applicant with zero GPA, hours, and essay score | One result at 0.00 with Top N = 1. | One applicant ranked and shortlisted at 0.00. The starting frame used “Original row 1.” |
+| Volunteer hours of 100, 125, and 200 | Volunteer points around 16.00, 17.64, and 18.47. | All three values matched to two decimal places. |
+| Empty table, blank name, GPA above 4.3, negative or fractional hours, or nonfinite essay score | Reject the value and identify the affected field. | All six validation cases returned the expected field or empty-table message. |
+| Top N = 2.5 or 6 for five applicants | Reject a fractional or out-of-range shortlist size. | Both produced Top N validation errors. |
+| Add 50 rows and randomize values | Keep all 55 names and rows in order. Keep Top N when its checkbox is off, or choose a valid value when it is on. | All 55 rows were preserved and ranked. Both Top N settings behaved as expected. |
+| Step through the sample run | Start with the unsplit list. Reveal final positions only during the final merge. Rewinding restores the earlier frame. | All 25 numbered Gradio frames passed, including backward navigation and single-row group labels. |
+| Browser playback controls | Rank, Next, Previous, Play, Pause, and Show results operate from the page. | All six controls worked. Show results displayed all five ranks and the correct top two. |
+| Compare Merge Sort with a reference | Match Python’s stable descending reference sort on exhaustive score lists of length 0 through 7, using three possible scores. | All 3,280 cases matched, including ties. The reference sort was used only in verification. |
+
+### Sample run screenshot
+
+The browser screenshot shows the five sample applicants and the completed Top 2 shortlist.
+
+![Completed Scholarship Shortlist sample run](docs/demo-ranking.jpg)
+
 ## AI Acknowledgment
 
-ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan. ChatGPT also assisted with the Step 2 computational thinking plan, flowchart, and revised volunteer scoring formula. ChatGPT assisted with the Step 3 Python implementation and its initial verification. ChatGPT also assisted with the Step 4 Gradio interface and its verification, and with updating and testing Python compatibility. ChatGPT also assisted with bulk row entry, randomization, and step-by-step playback.
+ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan. ChatGPT also assisted with the Step 2 computational thinking plan, flowchart, and revised volunteer scoring formula. ChatGPT assisted with the Step 3 Python implementation and its initial verification. ChatGPT also assisted with the Step 4 Gradio interface and its verification, and with updating and testing Python compatibility. ChatGPT also assisted with bulk row entry, randomization, and step-by-step playback. ChatGPT also assisted with executing and documenting the Step 5 tests.
