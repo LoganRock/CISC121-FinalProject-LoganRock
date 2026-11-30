@@ -2,6 +2,8 @@
 
 from decimal import Decimal, InvalidOperation
 from math import log
+from html import escape
+from random import randint
 
 
 def _read_number(value, field, minimum, maximum=None, *, whole=False):
@@ -37,11 +39,11 @@ def volunteer_points(hours):
     return 16 + 4 * growth / (1 + growth)
 
 
-def merge_sort(applicants, on_step=None):
+def merge_sort(applicants, on_step=None, *, start=0):
     """Return applicants in descending score order, preserving ties.
 
     The optional on_step callback receives split, compare, and place events.
-    Group and placement snapshots are tuples of applicant records.
+    Events share merge lists and record the visible prefix length at each step.
     """
     if len(applicants) <= 1:
         return applicants[:]
@@ -49,10 +51,11 @@ def merge_sort(applicants, on_step=None):
     # Divide into contiguous halves so the left half always came first.
     midpoint = len(applicants) // 2
     left, right = applicants[:midpoint], applicants[midpoint:]
+    end = start + len(applicants)
     if on_step is not None:
-        on_step({"kind": "split", "left": tuple(left), "right": tuple(right)})
-    left = merge_sort(left, on_step)
-    right = merge_sort(right, on_step)
+        on_step({"kind": "split", "left": left, "right": right, "start": start, "end": end})
+    left = merge_sort(left, on_step, start=start)
+    right = merge_sort(right, on_step, start=start + midpoint)
 
     merged = []
     left_index = right_index = 0
@@ -70,9 +73,11 @@ def merge_sort(applicants, on_step=None):
             if on_step is not None:
                 on_step({
                     "kind": "compare",
-                    "left": left_applicant,
-                    "right": right_applicant,
-                    "tied": tied,
+                    "left": left, "right": right,
+                    "left_index": left_index, "right_index": right_index,
+                    "merged": merged, "placed": len(merged),
+                    "tied": tied, "take_left": take_left,
+                    "start": start, "end": end,
                 })
         else:
             take_left = left_applicant is not None
@@ -90,8 +95,11 @@ def merge_sort(applicants, on_step=None):
             on_step({
                 "kind": "place",
                 "applicant": selected,
-                "merged": tuple(merged),
-                "tied": tied,
+                "left": left, "right": right,
+                "left_index": left_index, "right_index": right_index,
+                "merged": merged, "placed": len(merged),
+                "tied": tied, "take_left": take_left,
+                "start": start, "end": end,
             })
 
     return merged
@@ -150,84 +158,140 @@ APP_CSS = """
 .sort-groups { display: flex; flex-wrap: wrap; gap: 1rem; }
 .sort-group { flex: 1 1 12rem; min-width: 0; padding: .75rem 1rem;
               border: 1px solid var(--border-color-primary); border-radius: .5rem; }
+.sort-group ol { max-height: 16rem; overflow-y: auto; padding-inline-start: 1.5rem; }
 .sort-active { border-inline-start: .25rem solid #3b82f6; padding-inline-start: .5rem; }
 .sort-group li { margin-block: .35rem; overflow-wrap: anywhere; }
 """
 
 
-def _score_list(title, applicants, *, highlight_from=0, highlight_to=0, marker=""):
-    """Show scored applicants without interpreting names as HTML."""
-    from html import escape
+def add_applicants(rows, count):
+    count = _read_number(count, "Rows to add", 1, whole=True)
+    return (rows or []) + [["", "", "", ""] for _ in range(count)]
 
+
+def randomize_values(rows, top_n, randomize_top_n):
+    """Replace only non-name fields and optionally pick a valid shortlist size."""
+    randomized = [
+        [row[0], f"{randint(0, 430) / 100:.2f}", str(randint(0, 200)), str(randint(0, 100))]
+        for row in (rows or [])
+    ]
+    if randomized and randomize_top_n:
+        top_n = randint(1, len(randomized))
+    return randomized, top_n
+
+
+def _score_list(title, applicants, *, highlight_from=0, highlight_to=0, marker=""):
     items = []
     for index, applicant in enumerate(applicants):
         highlighted = highlight_from <= index < highlight_to
         css_class = ' class="sort-active"' if highlighted else ""
         badge = f" <strong>({marker})</strong>" if highlighted else ""
         name = escape(applicant["name"])
-        score = applicant["final_score"]
-        items.append(f"<li{css_class}>{name} · {score:.2f}{badge}</li>")
-    return f'<section class="sort-group"><h3>{title}</h3><ol>{"".join(items)}</ol></section>'
+        items.append(f'<li{css_class}>{name} · {applicant["final_score"]:.2f}{badge}</li>')
+    body = f'<ol>{"".join(items)}</ol>' if items else "<p>None</p>"
+    return f'<section class="sort-group"><h3>{title}</h3>{body}</section>'
 
 
-def _step_view(event):
+def _step_view(event, step_number, total_steps):
     kind = event["kind"]
+    first, last = event["start"] + 1, event["end"]
+    left, right = event["left"], event["right"]
     if kind == "split":
-        caption = "Split the group into two halves."
-        groups = _score_list("Left half", event["left"]) + _score_list(
-            "Right half", event["right"]
-        )
-    elif kind == "compare":
-        caption = "Compare the next applicant from each half."
-        if event["tied"]:
-            caption += " The scores tie, so the left applicant goes first."
-        groups = _score_list(
-            "Left candidate", [event["left"]], highlight_to=1, marker="Comparing"
-        ) + _score_list(
-            "Right candidate", [event["right"]], highlight_to=1, marker="Comparing"
-        )
+        caption = "Split these applicants into two groups. Sort each group before merging."
+        groups = _score_list("Left half", left) + _score_list("Right half", right)
     else:
-        merged = event["merged"]
-        caption = "Place the selected applicant at the end of this merged group."
-        groups = _score_list(
-            "Merged group", merged, highlight_from=len(merged) - 1,
-            highlight_to=len(merged), marker="Just placed"
-        )
-    return f'<p>{caption}</p><div class="sort-groups">{groups}</div>'
-
-
-async def run_ranking(rows, top_n, animate):
-    """Send each animation frame to Gradio, followed by both results."""
-    import asyncio
-    from html import escape
-
-    steps = []
-    try:
-        ranking, shortlist = rank_applicants(rows, top_n, steps.append if animate else None)
-    except ValueError as error:
-        yield f'<p role="alert">{escape(str(error))}</p>', "", ""
-        return
-
-    for step in steps:
-        yield _step_view(step), "", ""
-        await asyncio.sleep(0.32)
-
-    yield (
-        "<p>Ranking complete. Equal scores keep their original input order.</p>",
-        _score_list("Full ranking", ranking, highlight_to=len(shortlist), marker="Shortlisted"),
-        _score_list(f"Top {len(shortlist)} shortlist", shortlist),
+        left = left[event["left_index"]:]
+        right = right[event["right_index"]:]
+        placed = event["placed"]
+        merged = event["merged"][:placed]
+        if kind == "compare":
+            winner = left[0] if event["take_left"] else right[0]
+            reason = "The scores tie, so the left applicant goes first." if event["tied"] else "The higher score goes first."
+            caption = f"Compare the first remaining applicant in each group. {reason} Next: {escape(winner['name'])}."
+            groups = _score_list("Left remaining", left, highlight_to=1, marker="Compare")
+            groups += _score_list("Right remaining", right, highlight_to=1, marker="Compare")
+            groups += _score_list("Merged so far", merged)
+        else:
+            name = escape(event["applicant"]["name"])
+            side = "left" if event["take_left"] else "right"
+            caption = f"Place {name} from the {side} group into position {placed} of this merge."
+            if event["tied"]:
+                caption += " The left applicant goes first on a tie."
+            groups = _score_list("Left remaining", left) + _score_list("Right remaining", right)
+            groups += _score_list("Merged so far", merged, highlight_from=placed - 1,
+                                  highlight_to=placed, marker="Just placed")
+    return (
+        f'<h3>Step {step_number} of {total_steps} · {kind.capitalize()}</h3>'
+        f'<p>Working on original rows {first}–{last}. {caption}</p>'
+        f'<div class="sort-groups">{groups}</div>'
     )
 
 
 def build_app():
-    """Build the editable applicant table and connect it to Merge Sort."""
+    """Connect editable data and per-session trace controls to Merge Sort."""
     import gradio as gr
+
+    def render(trace, position, playing=False):
+        steps, ranked, top = trace
+        last = len(steps)
+        complete = position == last
+        if complete:
+            frame = "<h3>Ranking complete</h3><p>Equal scores keep their original input order.</p>"
+            full = _score_list("Full ranking", ranked, highlight_to=len(top), marker="Shortlisted")
+            shortlist = _score_list(f"Top {len(top)} shortlist", top)
+        else:
+            frame = _step_view(steps[position], position + 1, last)
+            full = shortlist = ""
+        playing = playing and not complete
+        return (
+            position, playing, frame, full, shortlist,
+            gr.Button(interactive=position > 0),
+            gr.Button(interactive=not complete),
+            gr.Button(interactive=not complete),
+            gr.Button("Pause" if playing else "Play", interactive=not complete),
+            gr.Timer(active=playing),
+        )
+
+    def start(rows, top_n):
+        steps = []
+        try:
+            ranked, top = rank_applicants(rows, top_n, steps.append)
+        except ValueError as error:
+            return (
+                None, 0, False, f'<p role="alert">{escape(str(error))}</p>', "", "",
+                gr.Button(interactive=False), gr.Button(interactive=False),
+                gr.Button(interactive=False), gr.Button("Play", interactive=False),
+                gr.Timer(active=False),
+            )
+        trace = steps, ranked, top
+        return trace, *render(trace, 0)
+
+    def previous(trace, position):
+        return render(trace, max(0, position - 1)) if trace else (gr.skip(),) * 10
+
+    def advance(trace, position, playing=False):
+        return render(trace, min(position + 1, len(trace[0])), playing) if trace else (gr.skip(),) * 10
+
+    def tick(trace, position, playing):
+        return advance(trace, position, True) if playing else (gr.skip(),) * 10
+
+    def finish(trace):
+        return render(trace, len(trace[0])) if trace else (gr.skip(),) * 10
+
+    def toggle_play(trace, position, active):
+        return render(trace, position, not active) if trace else (gr.skip(),) * 10
+
+    def add_rows(rows, count):
+        try:
+            return add_applicants(rows, count)
+        except ValueError as error:
+            raise gr.Error(str(error)) from None
 
     with gr.Blocks(title="Scholarship Shortlist") as demo:
         gr.Markdown(
             "# Scholarship Shortlist\n"
-            "Edit the fictional applicants below, choose a shortlist size, and run Merge Sort. "
-            "Scores combine GPA (50 points), volunteering (up to 20), and the essay (30). "
+            "Edit the fictional applicants or add your own rows. Scores combine GPA "
+            "(50 points), volunteering (up to 20), and the essay (30). "
             "Hours above 100 earn progressively smaller gains."
         )
         applicants = gr.Dataframe(
@@ -241,19 +305,38 @@ def build_app():
             label="Applicants",
         )
         with gr.Row():
-            top_n = gr.Number(value=2, label="Top N", info="Enter a whole number from 1 to the number of applicants.")
-            animate = gr.Checkbox(value=True, label="Animate Merge Sort")
-        rank_button = gr.Button("Rank applicants", variant="primary")
+            count = gr.Number(value=1, label="Rows to add")
+            add = gr.Button("Add applicants")
+            randomize = gr.Button("Randomize GPA, hours and essay")
+            randomize_n = gr.Checkbox(value=False, label="Also randomize Top N")
+        top_n = gr.Number(value=2, label="Top N", info="Enter a whole number from 1 to the number of applicants.")
+        rank = gr.Button("Rank applicants", variant="primary")
+        gr.Markdown("Use **Previous** and **Next** to review each step, or **Play** to advance automatically. Select **Show results** to jump to the ranking.")
+        with gr.Row():
+            back = gr.Button("Previous", interactive=False)
+            next_step = gr.Button("Next", interactive=False)
+            play = gr.Button("Play", interactive=False)
+            results = gr.Button("Show results", interactive=False)
         simulation = gr.HTML()
         with gr.Row():
             ranking = gr.HTML()
             shortlist = gr.HTML()
-        rank_button.click(
-            run_ranking,
-            inputs=[applicants, top_n, animate],
-            outputs=[simulation, ranking, shortlist],
-            trigger_mode="once",
-        )
+
+        trace = gr.State()
+        position = gr.State(0)
+        playing = gr.State(False)
+        timer = gr.Timer(1.1, active=False)
+        view = [position, playing, simulation, ranking, shortlist, back, next_step, results, play, timer]
+        add.click(add_rows, [applicants, count], applicants)
+        randomize.click(randomize_values, [applicants, top_n, randomize_n], [applicants, top_n])
+        # Serialize navigation callbacks so each action uses the current frame.
+        navigation = {"concurrency_id": "trace_navigation", "show_progress": "hidden"}
+        rank.click(start, [applicants, top_n], [trace, *view], **navigation)
+        back.click(previous, [trace, position], view, **navigation)
+        next_step.click(advance, [trace, position], view, **navigation)
+        results.click(finish, trace, view, **navigation)
+        play.click(toggle_play, [trace, position, playing], view, **navigation)
+        timer.tick(tick, [trace, position, playing], view, api_visibility="private", **navigation)
     return demo.queue()
 
 
