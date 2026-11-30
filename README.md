@@ -75,19 +75,19 @@ Rounded terminators mark Start and End. Parallelograms show input and output, re
 
 On macOS, open this repository in GitHub while signed in, select **Code → Download ZIP**, and unzip it. This setup uses Terminal only to install dependencies and run the app.
 
+Use Python 3.12 for this setup. If `python3.12 --version` reports that the command is missing, install it using the macOS universal2 installer from the [Python 3.12.10 release page](https://www.python.org/downloads/release/python-31210/), then reopen Terminal.
+
 If you extracted the ZIP to Downloads, run the commands below. If you extracted it elsewhere, type `cd ` in Terminal, drag the extracted folder into the window, and press Return.
 
 ```sh
-cd ~/Downloads/CISC121-FinalProject-LoganRock-main
-ls app.py requirements.txt
-python3 --version
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -r requirements.txt
-python3 app.py
+cd ~/Downloads/CISC121-FinalProject-LoganRock-main &&
+python3.12 -m venv .venv312 &&
+.venv312/bin/python -m pip install --upgrade pip &&
+.venv312/bin/python -m pip install -r requirements.txt &&
+.venv312/bin/python app.py
 ```
 
-If `python3 --version` reports that the command is missing, install Python 3 before creating the virtual environment. The app was verified with Python 3.12.14.
+The app was verified with Python 3.12.14. The `.venv312` environment keeps this setup separate from a virtual environment created with another version of Python.
 
 Open the local URL shown in the terminal. Edit the fictional sample applicants or add your own rows, choose a whole-number Top N, and click **Rank applicants**. Leave **Animate Merge Sort** checked to watch the split, compare, and place steps. Clear it to go straight to the full ranking and shortlist.
 
