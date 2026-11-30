@@ -12,9 +12,16 @@ Problem 3, **Scholarship Shortlist**, ranks a small list of fictional applicants
 
 Each record will have a nonblank name, a finite GPA from 0 to 4.3, a nonnegative whole number of volunteer hours, and a finite essay score from 0 to 100. The demo will use a 100-point scale with up to 50 points for GPA, 20 for volunteering, and 30 for the essay:
 
-`final score = 50 × (GPA / 4.3) + 20 × (volunteer hours capped at 100 / 100) + 30 × (essay score / 100)`
+`final score = 50 × (GPA / 4.3) + volunteer points + 30 × (essay score / 100)`
 
-The weights give GPA the largest share while recognizing the essay and volunteering. The 100-hour cap limits volunteering to its assigned share. The app will round final scores to two decimal places before ranking so the displayed scores match the values used for comparisons.
+For a nonnegative whole number of volunteer hours `h`:
+
+- **Through 100 hours** — `volunteer points = 0.16 × h`.
+- **Above 100 hours** — Set `L = ln(1 + (h − 100) / 25)`, then calculate `volunteer points = 16 + 4 × L / (1 + L)`.
+
+The first 100 hours earn up to 16 points. Each additional hour earns a smaller increment, and the points approach 20 as hours increase. Here `ln` is the natural logarithm. For example, 100, 125, and 200 hours earn about 16.00, 17.64, and 18.47 volunteer points, respectively.
+
+The app will round only the final score to two decimal places before ranking. Small differences in volunteer points may therefore produce a tie in the rounded final score.
 
 Merge Sort accepts applicants in any initial order. The app will check for at least one complete applicant record, validate each field before calculating scores, and require N to be a whole number from 1 through the number of valid applicants. Invalid input will produce a message identifying the field to correct. The ranking will use a hand-written Merge Sort.
 
@@ -51,4 +58,4 @@ Rounded terminators mark the start and end. Parallelograms show input and output
 
 ## AI Acknowledgment
 
-ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan. ChatGPT also assisted with the Step 2 computational thinking plan and flowchart.
+ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan. ChatGPT also assisted with the Step 2 computational thinking plan, flowchart, and revised volunteer scoring formula.
