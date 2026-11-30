@@ -4,7 +4,7 @@ CISC 121 Final Project · Problem 3 · [GitHub repository](https://github.com/Lo
 
 ## Chosen Problem
 
-Problem 3, **Scholarship Shortlist**, ranks a small list of fictional applicants using a final score calculated from each applicant's GPA, volunteer hours, and essay score. The app shows the full ranking from highest to lowest score and display the top N applicants separately.
+Problem 3, **Scholarship Shortlist**, ranks a small list of fictional applicants using a final score calculated from each applicant's GPA, volunteer hours, and essay score. The app shows the full ranking from highest to lowest score and displays the top N applicants separately.
 
 ## Chosen Algorithm
 
@@ -27,7 +27,7 @@ The first 100 hours earn up to 16 points. Each additional hour earns a smaller i
 
 The app rounds only the final score to two decimal places before ranking. Small differences in volunteer points may therefore produce a tie in the rounded final score.
 
-Merge Sort accepts applicants in any initial order. The app checks for at least one complete applicant record, validate each field before calculating scores, and require N to be a whole number from 1 through the number of valid applicants. Invalid input produces a message identifying the field to correct. The ranking uses a hand-written Merge Sort.
+Merge Sort accepts applicants in any initial order. The app checks for at least one complete applicant record, validates each field before calculating scores, and requires N to be a whole number from 1 through the number of valid applicants. Invalid input produces a message identifying the field to correct. The ranking uses a hand-written Merge Sort.
 
 ## Graphical User Interface
 
@@ -83,7 +83,7 @@ Rounded terminators mark Start and End. Parallelograms show input and output, re
 
 `rank_applicants(rows, top_n)` in `app.py` validates applicant table values and returns the full ranking and shortlist. Its optional `on_step` callback receives split, compare, and place events for the Gradio animation. Invalid input raises a `ValueError` with a field-specific message.
 
-The recursive `merge_sort` implementation splits contiguous halves, compares the next available score from each sorted half, and advances the selected side. When one side runs out, it places the remaining applicants in order. Choosing the left side on equal scores makes the sort stable. See [app.py](app.py).
+The app implements `merge_sort` directly in Python using recursion, index-based comparisons, and list appends. It splits contiguous halves, compares the next available score from each sorted half, and advances the selected side. When one side runs out, it places the remaining applicants in order. Choosing the left side on equal scores makes the sort stable. See [app.py](app.py).
 
 ## Steps to Run Locally
 
@@ -110,7 +110,7 @@ The package dependency is listed in [requirements.txt](requirements.txt). Open t
 
 ## Hugging Face Link
 
-A public [Hugging Face Static Space](https://huggingface.co/spaces/LoganRock2/scholarship-shortlist) has been created. The Gradio Lite build is pending because browser testing failed during dependency installation. The [local setup](#steps-to-run-locally) runs the tested Python Gradio app.
+The public [Hugging Face Static Space](https://huggingface.co/spaces/LoganRock2/scholarship-shortlist) currently serves the default welcome page. Gradio Lite failed during browser dependency installation. The working app is available through the [local setup](#steps-to-run-locally). The assignment requires both the GitHub repository link and a working Hugging Face app link on OnQ.
 
 ## Testing and Verification
 
@@ -133,6 +133,6 @@ Tests ran on Python 3.12.14 using the application logic, the local Gradio API, a
 
 **Author:** Logan Rock ([LoganRock](https://github.com/LoganRock)).
 
-**Sources:** CISC 121 *Project Guidelines* (Fall 2026) for the project brief and rubric, [Gradio documentation](https://www.gradio.app/docs) for the Python interface, and [Mermaid flowchart documentation](https://mermaid.js.org/syntax/flowchart.html) for the diagram syntax.
+**Sources:** CISC 121 *Project Guidelines* (Fall 2026) for the project brief and rubric, [Gradio documentation](https://www.gradio.app/docs) for the Python interface, and [Mermaid flowchart documentation](https://mermaid.js.org/syntax/flowchart.html) for the diagram syntax. The supplied *Flowchart Symbol Cheat Sheet* guided the choice of symbols.
 
 **AI assistance:** ChatGPT helped plan the scoring rule, Merge Sort visualization, and flowchart. It also helped implement the Python and Gradio code, check Python compatibility, test the algorithm and interface, and draft the README.
