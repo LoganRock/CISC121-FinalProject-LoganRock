@@ -56,6 +56,10 @@ flowchart TD
 
 Rounded terminators mark the start and end. Parallelograms show input and output, rectangles show processing steps, and diamonds show decisions. During each merge, the app highlights comparisons and placements and takes the left applicant first on ties.
 
+### Python implementation
+
+`rank_applicants(rows, top_n)` in `app.py` validates applicant table values and returns the full ranking and shortlist. Its optional `on_step` callback receives split, compare, and place events for the planned Gradio animation. Invalid input raises a `ValueError` with a field-specific message.
+
 ## AI Acknowledgment
 
-ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan. ChatGPT also assisted with the Step 2 computational thinking plan, flowchart, and revised volunteer scoring formula.
+ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan. ChatGPT also assisted with the Step 2 computational thinking plan, flowchart, and revised volunteer scoring formula. ChatGPT assisted with the Step 3 Python implementation and its initial verification.
