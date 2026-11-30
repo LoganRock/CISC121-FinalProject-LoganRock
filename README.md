@@ -73,24 +73,22 @@ Rounded terminators mark Start and End. Parallelograms show input and output, re
 
 ### Run locally
 
-On macOS, open this repository in GitHub while signed in, select **Code → Download ZIP**, and unzip it. This setup uses Terminal only to install dependencies and run the app.
+Use Python 3.12 or newer. The app was tested on Python 3.12, 3.13, 3.14, and 3.15.2 with Gradio 6.32. Later Python releases depend on Gradio and its dependencies supporting them.
 
-Use Python 3.12 for this setup. If `python3.12 --version` reports that the command is missing, install it using the macOS universal2 installer from the [Python 3.12.10 release page](https://www.python.org/downloads/release/python-31210/), then reopen Terminal.
-
-If you extracted the ZIP to Downloads, run the commands below. If you extracted it elsewhere, type `cd ` in Terminal, drag the extracted folder into the window, and press Return.
+On macOS, open this repository in GitHub while signed in, select **Code → Download ZIP**, and unzip the latest copy into a fresh folder. Open Terminal in the extracted folder. You can type `cd ` in Terminal, drag the folder into the window, and press Return.
 
 ```sh
-cd ~/Downloads/CISC121-FinalProject-LoganRock-main &&
-python3.12 -m venv .venv312 &&
-.venv312/bin/python -m pip install --upgrade pip &&
-.venv312/bin/python -m pip install -r requirements.txt &&
-.venv312/bin/python app.py
+python3 --version &&
+python3 -m venv .venv &&
+.venv/bin/python -m pip install --upgrade pip &&
+.venv/bin/python -m pip install --prefer-binary -r requirements.txt &&
+.venv/bin/python app.py
 ```
 
-The app was verified with Python 3.12.14. The `.venv312` environment keeps this setup separate from a virtual environment created with another version of Python.
+If you already have a `.venv` created with another Python version, use a fresh extracted folder so the app uses your current interpreter.
 
 Open the local URL shown in the terminal. Edit the fictional sample applicants or add your own rows, choose a whole-number Top N, and click **Rank applicants**. Leave **Animate Merge Sort** checked to watch the split, compare, and place steps. Clear it to go straight to the full ranking and shortlist.
 
 ## AI Acknowledgment
 
-ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan. ChatGPT also assisted with the Step 2 computational thinking plan, flowchart, and revised volunteer scoring formula. ChatGPT assisted with the Step 3 Python implementation and its initial verification. ChatGPT also assisted with the Step 4 Gradio interface and its verification.
+ChatGPT assisted with drafting the Step 1 README, including the algorithm rationale, scoring rules, input checks, and simulation plan. ChatGPT also assisted with the Step 2 computational thinking plan, flowchart, and revised volunteer scoring formula. ChatGPT assisted with the Step 3 Python implementation and its initial verification. ChatGPT also assisted with the Step 4 Gradio interface and its verification, and with updating and testing Python compatibility.
