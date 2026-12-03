@@ -3,6 +3,7 @@
 from decimal import Decimal, InvalidOperation
 from math import log
 from html import escape
+import os
 from random import randint
 
 
@@ -407,4 +408,9 @@ def build_app():
 
 
 if __name__ == "__main__":
-    build_app().launch(css=APP_CSS)
+    demo = build_app()
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=int(os.environ.get("PORT", 7860)),
+        css=APP_CSS,
+    )
