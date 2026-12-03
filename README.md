@@ -108,9 +108,19 @@ The package dependency is listed in [requirements.txt](requirements.txt). Open t
 3. Choose a whole-number **Top N** and click **Rank applicants**. Use **Previous** and **Next** to review each numbered split, comparison, and placement. Each frame identifies the original rows involved. Merge frames show both remaining groups and the group built so far. **Current groups** tracks all divisions as you move forward or backward. **Final ranking** and the shortlist reveal only the entries placed so far in the final merge. A group with one applicant shows a single original row number.
 4. Use **Play** and **Pause** for automatic playback, or **Show results** to jump directly to the full ranking and shortlist.
 
-## Hugging Face Link
+## Render Deployment
 
-The public [Hugging Face Static Space](https://huggingface.co/spaces/LoganRock2/scholarship-shortlist) currently serves the default welcome page. Gradio Lite failed during browser dependency installation. The working app is available through the [local setup](#steps-to-run-locally). The assignment requires both the GitHub repository link and a working Hugging Face app link on OnQ.
+The course’s updated deployment instructions allow a live Render link in place of a Hugging Face link. This repository is ready to deploy as a Render **Web Service**. The live link will be added here after deployment is verified.
+
+| Render setting | Value |
+| --- | --- |
+| Repository | `LoganRock/CISC121-FinalProject-LoganRock` |
+| Branch | `main` |
+| Runtime | Python |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `python app.py` |
+
+The app listens on `0.0.0.0` and uses the `PORT` provided by Render, with port `7860` as its local default. For OnQ, submit the GitHub repository link and the verified live Render link.
 
 ## Testing and Verification
 
