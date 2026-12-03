@@ -110,7 +110,7 @@ The package dependency is listed in [requirements.txt](requirements.txt). Open t
 
 ## Render Deployment
 
-The course’s updated deployment instructions allow a live Render link in place of a Hugging Face link. The project is deployed as a Render web service. [Open the live Scholarship Shortlist app](https://scholarship-shortlist-loganrock.onrender.com).
+The project is deployed as a Render web service. [Open the live Scholarship Shortlist app](https://scholarship-shortlist-loganrock.onrender.com).
 
 | Render setting | Value |
 | --- | --- |
