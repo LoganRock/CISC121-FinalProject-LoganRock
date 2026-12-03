@@ -145,4 +145,4 @@ Tests ran on Python 3.12.14 using the application logic, the local Gradio API, a
 
 **Sources:** CISC 121 *Project Guidelines* (Fall 2026) for the project brief and rubric, [Gradio documentation](https://www.gradio.app/docs) for the Python interface, and [Mermaid flowchart documentation](https://mermaid.js.org/syntax/flowchart.html) for the diagram syntax. The supplied *Flowchart Symbol Cheat Sheet* guided the choice of symbols.
 
-**AI assistance:** ChatGPT helped plan the scoring rule, Merge Sort visualization, and flowchart. It also helped implement the Python and Gradio code, check Python compatibility, test the algorithm and interface, and draft the README.
+**AI assistance:** Used Level 4 assistance with ChatGPT to help plan the scoring rule, Merge Sort visualization, and flowchart. It also helped implement the Python and Gradio code, check Python compatibility, test the algorithm and interface, and draft the README.
